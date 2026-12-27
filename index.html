@@ -1,0 +1,62 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>积木岛 · 小小观察家</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation}body{margin:0;color:#183d52;background:#fff6dc;text-align:center;font:bold 17px system-ui,sans-serif;user-select:none}main{max-width:640px;margin:auto}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}header{background:#173c51;color:white}b{color:#ffda5b}button{font:inherit;color:inherit;background:white;border:2px solid #234960;box-shadow:0 3px #234960;border-radius:14px;min-height:44px;cursor:pointer}button:active{transform:translateY(3px);box-shadow:none}header button{background:#305870;min-height:36px;border:1px solid #82adbd;box-shadow:none;font-size:15px}section{position:relative;background:linear-gradient(#68c3ff,#e6faff 60%,#93ce68 60%);overflow:hidden}canvas{display:block;width:100%;height:46vh;height:46svh;min-height:235px;max-height:470px;touch-action:none}#stick{position:absolute;bottom:11px;left:12px;width:80px;height:80px;border-radius:50%;background:#16395660;border:2px solid white;color:white;font-size:14px;line-height:24px;touch-action:none}i{position:absolute;left:21px;top:21px;width:34px;height:34px;border-radius:50%;background:#fff8d4;box-shadow:0 3px #15365255;pointer-events:none}#tag,#reset{position:absolute;top:10px;border-radius:12px;font-size:15px;padding:6px 12px}#tag{left:12px;background:#183e55dc;color:white}#reset{right:12px;min-height:34px}nav button,footer button{flex:1}nav button.active,#next{background:#ffcf57}#prompt{margin:5px 0 0;font-size:19px}svg{width:100%;height:clamp(72px,13vh,125px);display:block}#note{font-size:16px;padding:0 10px 12px}#next{padding:7px 26px;margin-bottom:18px}.yes{background:#a9edc7}.no{background:#ffdacc}dialog{border:3px solid #244860;border-radius:24px;background:#fff7de;color:inherit;width:min(90%,365px)}dialog::backdrop{background:#123a5277}dialog button{margin:6px;padding:8px 16px}small{display:block;font-size:12px}
+</style><main><header>积木岛 <button id=level></button><b id=score></b></header>
+<section><canvas id=scene></canvas><span id=tag></span><button id=reset>↻ 回到起点</button><div id=stick>▲<br>◀　　 ▶<br>▼<i></i></div></section>
+<nav><button>↑ 正面<small>主视图</small></button><button>→ 左边<small>左视图</small></button><button>↓ 上面<small>俯视图</small></button></nav>
+<div id=prompt>请在浏览器中打开游戏</div><footer></footer><div id=note></div><button id=next hidden>下一题 ➜</button><dialog></dialog></main>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),tabs=[...document.querySelectorAll('nav button')],D=$('dialog'),names=['小火箭','小房子','小雪人','小鼓和长积木'],dirs=['正面','左边','上面'],key=[0,0,1,2,2,3,4,4,1,5,6,7],stars=new Set(),{sin,cos,PI,hypot}=Math;
+let q=0,L=0,a,e,r,view=-1,anim=0,faces=[],W,H;
+const rect=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>',disk=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'"/>',roof='<path d="M30 48L54 12L78 48Z"/>',sq=rect(24,48,60,60),round=disk(54,60,24),pics=[roof+rect(30,48,48,54),round,roof+sq,rect(24,30,60,60)+round,disk(54,31,24)+rect(30,55,48,54),rect(6,40,96,36)+rect(36,40,36,36),rect(15,40,78,36)+'<path d="M57 40V76"/>',rect(6,21,96,42)+disk(54,81,18),rect(24,30,60,60),rect(6,40,96,36)];
+const hints=['尖顶变成三角形，下面是长方形。','从上面看，两个圆叠在一起啦！','屋顶比方块窄，两边露出小肩膀。','屋顶的圆边还在，外面有四个角。','圆球轻轻碰着下面的长方形。','小鼓挡住中间，要画两条竖线。','走到左边，小鼓在右边，两块一样高。','长积木在后面，小鼓的圆在下面。'];
+function face(p,color){faces.push([p,color])}
+function box(x,y,z,w,h,d,hue){let P=[0,1,2,3,4,5,6,7].map(i=>[x+(i&1?w:-w)/2,y+(i&2?h:0),z+(i&4?d:-d)/2]);[[0,1,3,2],[4,5,7,6],[0,2,6,4],[1,3,7,5],[2,3,7,6]].forEach((f,i)=>face(f.map(j=>P[j]),'hsl('+hue+',62%,'+[42,53,45,38,68][i]+'%)'))}
+function build(){
+ faces=[];
+ for(let x=-10;x<10;x++)for(let z=-10;z<10;z++)face([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],(x+z)%2?'#93cf65':'#89c65f');
+ for(let j=0;j<17;j++){let t=j*2*PI/17,x=8*sin(t),z=8*cos(t),h=1+j%3*.4;box(x,0,z,.42,h,.42,28);box(x,h,z,1.6,1.3,1.6,145-j%3*16);box(x,h+1.3,z,1,.65,1,105)}
+ face([[-.45,.01,2],[0,.01,1.5],[.45,.01,2]],'#fff6bb')
+ function spin(y,z,R,h,type){
+ let n=type===2?16:1,top=[];
+ function point(i,j){let t=i*PI/20,u=j/n,v=type===2?R*sin(u*PI):type?R*(1-u):R;return [v*cos(t),y+(type===2?R*(1-cos(PI*u)):h*u),z+v*sin(t)]}
+ for(let i=0;i<40;i++){top.push(point(i,n));for(let j=0;j<n;j++)face([point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1)],'hsl('+(type||L===3?19:204)+',88%,'+(54+12*cos(i*PI/20+2)+j*1.15)+'%)')}
+ if(!type)face(top,L===3?'#ffac69':'#84d9ff')
+ }
+ if(L===3){box(0,0,-.6,3.2,1.2,1.4,204);spin(0,.7,.6,1.2,0)}
+ else{if(L===1)box(0,0,0,2,2,2,204);else spin(0,0,.8,1.8,0);spin(L===1?2:1.8,0,.8,1.2,L===2?2:1)}
+}
+function draw(){
+ let s=sin(a),t=cos(a),u=sin(e),v=cos(e),k=Math.min(W,H)*.195*5/r,m=L===3?.6:1.6;
+ g.clearRect(0,0,W,H);g.fillStyle='#ffffffce';for(let j=0;j<6;j++){let x=((j*180+a*130)%1080+1080)%1080-60,y=H*(.14+.08*(j%2)-u);g.fillRect(x,y,85,13);g.fillRect(x+22,y-12,35,13)}
+ let groups=[[],[],[]];
+ faces.forEach(([p,color],i)=>{let depth=0,pts=[];for(let [x,y,z] of p){y-=m;let Z=x*s+z*t,d=Z*v+y*u,f=1-(view<0?.105:0)*d*5/r;if(f<.12)return;depth+=d;pts.push([W/2+(x*t-z*s)*k/f,H/2-(y*v-Z*u)*k/f])}
+ groups[i<400||i===655?0:i<655?1:2].push([depth/p.length,pts,color])});
+ groups.forEach((list,i)=>{if(i===1&&view>=0)return;if(i)list.sort((a,b)=>a[0]-b[0]);for(let [,p,col] of list){g.beginPath();for(let [x,y] of p)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=col;g.fill();g.lineWidth=.8;g.stroke()}})
+}
+function resize(){W=c.clientWidth;H=c.clientHeight;c.width=W*2;c.height=H*2;g.scale(2,2);draw()}
+function label(){tabs.forEach((b,i)=>b.classList.toggle('active',i===view));$('#tag').textContent=view<0?'拖动画面，转一转':dirs[view]+'看 · 对齐啦'}
+function go(i){
+ let id=++anim,A=a,E=e,R=r,T=[0,-PI/2,0,.55][i],delta=Math.atan2(sin(T-A),cos(T-A)),start=performance.now();view=-1;
+ function step(now){if(id!==anim)return;let h=.5-.5*cos(PI*Math.min(1,(now-start)/550));a=A+delta*h;e=E+([0,0,PI/2,.32][i]-E)*h;r=R+(5-R)*h;if(h===1){view=i===3?-1:i;label()}else requestAnimationFrame(step);draw()}requestAnimationFrame(step)
+}
+tabs.forEach((b,i)=>b.onclick=()=>go(i));$('#reset').onclick=()=>go(3);
+function move(x,y,z){anim++;view=-1;a+=x;e=Math.max(0,Math.min(PI/2,e+y));r=Math.max(4,Math.min(8,r+z));label();draw()}
+let drag;
+c.onpointerdown=p=>{c.setPointerCapture(p.pointerId);drag=p};c.onpointermove=p=>{if(drag){move((drag.clientX-p.clientX)*.011,(p.clientY-drag.clientY)*.009,0);drag=p}};c.onlostpointercapture=()=>drag=null;
+let stick=$('#stick'),timer;
+function steer(p){let b=stick.getBoundingClientRect(),x=p.clientX-b.left-40,y=p.clientY-b.top-40,d=Math.max(25,hypot(x,y));$('i').style.transform='translate('+25*x/d+'px,'+25*y/d+'px)';clearInterval(timer);timer=setInterval(()=>move(.052*x/d,0,.06*y/d),30)}
+stick.onpointerdown=p=>{stick.setPointerCapture(p.pointerId);steer(p)};stick.onpointermove=p=>{if(timer)steer(p)};stick.onlostpointercapture=()=>{clearInterval(timer);timer=null;$('i').style.transform=''}
+function play(n){
+ anim++;q=n;L=Math.floor(q/3);a=.55;e=.32;r=5;view=-1;label();build();resize();
+ $('#level').textContent=(L+1)+'/4 '+names[L]+' ▾';$('#score').textContent='★ '+stars.size+'/12';
+ $('#prompt').textContent='从'+dirs[q%3]+'看，像哪张图？';$('#note').textContent='点方向看一看，再选下面的图。';$('#next').hidden=true;
+ let ans=key[q],opts=[[2,4],[3,8],[0,4],[8,1],[0,1],[6,9],[5,9],[3,9]][ans].slice();opts.splice(Math.floor(Math.random()*3),0,ans);
+ let f=$('footer');f.innerHTML='';opts.forEach((v,j)=>{let b=document.createElement('button');b.setAttribute('aria-label','图'+(j+1));b.innerHTML='<svg viewBox="0 0 108 120" fill="none" stroke="#204660" stroke-width="3" stroke-linejoin="round">'+pics[v]+'</svg>';f.appendChild(b);b.onclick=()=>{
+ go(q%3);let ok=v===ans;b.className=ok?'yes':'no';$('#note').textContent=(ok?'★ 答对啦！':'再看看！')+hints[ans];
+ if(ok){stars.add(q);$('#score').textContent='★ '+stars.size+'/12';for(let el of f.children)el.disabled=true;$('#next').hidden=false;$('#next').textContent=stars.size===12?'领取奖章 🏅':'下一题 ➜'}
+ }})
+}
+function menu(win){D.innerHTML=win?'<h2>🏅 小小观察家</h2>12 颗星星集齐啦！<p><button onclick="stars.clear();D.close();play(0)">再玩一次</button></p>':'<h3>选一组积木</h3>'+names.map((n,i)=>'<button onclick="D.close();play('+3*i+')">'+n+'</button>').join('')+'<p>推摇杆靠近或绕行，滑动画面飞高。点方向键看平面图。</p><button onclick="D.close()">继续玩</button>';D.showModal()}
+$('#level').onclick=()=>menu(false);$('#next').onclick=()=>stars.size===12?menu(true):play(q===11?key.findIndex((_,i)=>!stars.has(i)):q+1);onresize=resize;play(0)
+</script></html>
