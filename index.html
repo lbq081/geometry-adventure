@@ -32,7 +32,7 @@ footer .no:before{content:'×';background:#ca5738;color:white}
 @media(max-height:760px){canvas{height:39svh}nav{padding-top:9px;padding-bottom:7px}footer{padding-block:9px 12px}}
 @media(max-width:365px){header,nav,footer{gap:5px;padding-inline:8px}nav svg,header svg{width:22px}header button,b{padding-inline:6px;font-size:13px}}
 </style><main><header><strong><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path fill="#42b4fb" d="M16 17L30 10V25L16 32Z"/><path fill="#ff9357" d="M16 17L2 10V25L16 32Z"/><path fill="#ffdc62" d="M2 10L16 3L30 10L16 17Z"/></svg>积木岛</strong><button id=level></button><b id=score></b></header>
-<section><canvas id=scene></canvas><span id=tag></span><button id=reset>↻ 回到起点</button><div id=stick>▲<br>◀　　 ▶<br>▼<i></i></div></section>
+<section><canvas id=scene></canvas><span id=tag></span><button id=reset>↻ 回到平视</button><div id=stick>▲<br>◀　　 ▶<br>▼<i></i></div></section>
 <nav><button><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#315377" stroke-width="1.6" stroke-linejoin="round"><path fill="#ff8245" d="M16 17L30 10V25L16 32Z"/><path fill="#85bdea" d="M16 17L2 10V25L16 32Z"/><path fill="#e6f6ff" d="M2 10L16 3L30 10L16 17Z"/></svg><span>正面<small>主视图</small></span></button><button><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#315377" stroke-width="1.6" stroke-linejoin="round"><path fill="#c2e3fa" d="M16 17L30 10V25L16 32Z"/><path fill="#ff8245" d="M16 17L2 10V25L16 32Z"/><path fill="#e6f6ff" d="M2 10L16 3L30 10L16 17Z"/></svg><span>左边<small>左视图</small></span></button><button><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#315377" stroke-width="1.6" stroke-linejoin="round"><path fill="#c2e3fa" d="M16 17L30 10V25L16 32Z"/><path fill="#85bdea" d="M16 17L2 10V25L16 32Z"/><path fill="#ff8245" d="M2 10L16 3L30 10L16 17Z"/></svg><span>上面<small>俯视图</small></span></button></nav>
 <div id=prompt>请在浏览器中打开游戏</div><footer></footer><div id=note></div><button id=next hidden>下一题 ➜</button><dialog></dialog></main>
 <script>
@@ -56,33 +56,40 @@ function build(){
  if(L===3){box(0,0,-.6,3.2,1.2,1.4,204);spin(0,.7,.6,1.2,0)}
  else{if(L===1)box(0,0,0,2,2,2,204);else spin(0,0,.8,1.8,0);spin(L===1?2:1.8,0,.8,1.2,L===2?2:1)}
 }
+let pitch=0;
 function draw(){
- let s=sin(a),t=cos(a),u=sin(e),v=cos(e),k=Math.min(W,H)*.195*5/r,m=L===3?.6:1.6;
- g.clearRect(0,0,W,H);if(view<0){g.fillStyle='#fff4ad';g.fillRect(W*.82,H*(.19-u),32,32);g.fillStyle='#ffffffce';for(let j=0;j<6;j++){let x=((j*180+a*130)%1080+1080)%1080-60,y=H*(.14+.08*(j%2)-u);g.fillRect(x,y,85,13);g.fillRect(x+22,y-12,35,13)}
+ let s=sin(a),t=cos(a),u=sin(e),v=cos(e),k=Math.min(W,H)*.195*5/Math.max(r,4.65),m=L===3?.6:1.6;
+ // Tilt the lens at eye level. Only the top-view transition elevates the camera.
+ const lens=k*r/.525,co=cos(pitch),si=sin(pitch);
+ function tilt(X,Y){let f=co-Y*si/lens;return [W/2+X/f,H/2+(Y*co+lens*si)/f]}
+ const offset=lens*Math.tan(pitch);
+ g.clearRect(0,0,W,H);if(view<0){g.fillStyle='#b2df90';g.fillRect(0,H*.5+offset,H*5,H);g.fillStyle='#fff4ad';g.fillRect(W*.82,H*(.19-u)+offset,32,32);g.fillStyle='#ffffffce';for(let j=0;j<6;j++){let x=((j*180+a*130)%1080+1080)%1080-60,y=H*(.14+.08*(j%2)-u)+offset;g.fillRect(x,y,85,13);g.fillRect(x+22,y-12,35,13)}
  }let groups=[[],[],[]];
- faces.forEach(([p,color],i)=>{let depth=0,pts=[];for(let [x,y,z] of p){y-=m;let Z=x*s+z*t,d=Z*v+y*u,f=1-(view<0?.105:0)*d*5/r;if(f<.12)return;depth+=d;pts.push([W/2+(x*t-z*s)*k/f,H/2-(y*v-Z*u)*k/f])}
+ faces.forEach(([p,color],i)=>{let depth=0,pts=[];for(let [x,y,z] of p){y-=m;let Z=x*s+z*t,d=Z*v+y*u,f=1-(view<0?.105:0)*d*5/r;if(f<.12)return;depth+=d;pts.push(tilt((x*t-z*s)*k/f,(Z*u-y*v)*k/f))}
  if(view>=0&&i<=655)return; if(i>=400&&i<655&&depth/p.length>0)return;
  groups[i<400||i===655?0:i<655?1:2].push([depth/p.length,pts,color])});
  groups.forEach((list,i)=>{if(i===1){
  if(view>=0)return;
- g.fillStyle='#245c6938';g.beginPath();g.ellipse(W/2,H/2+m*v*k/(1+.105*m*u*5/r),k*(L===3?1.76:1.16),k*(.09+u*.89),0,0,PI*2);g.fill()
+ g.fillStyle='#245c6938';g.beginPath();g.ellipse(...tilt(0,m*v*k/(1+.105*m*u*5/r)),k*(L===3?1.76:1.16),k*(.09+u*.89),0,0,PI*2);g.fill()
  }if(i)list.sort((a,b)=>a[0]-b[0]);for(let [,p,col] of list){g.beginPath();for(let [x,y] of p)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=col;g.fill();g.lineWidth=.85;g.stroke()}})
 }
 function resize(){W=c.clientWidth;H=c.clientHeight;c.width=W*2;c.height=H*2;g.scale(2,2);draw()}
-function label(){c.style.background=view>=0?"radial-gradient(#c7e2ef 1px,transparent 1.5px) 0 0/18px 18px,#edf9ff":"";tabs.forEach((b,i)=>b.classList.toggle('active',i===view));$('#tag').textContent=view<0?'拖动画面，转一转':dirs[view]+'看 · 对齐啦'}
+function label(){c.style.background=view>=0?"radial-gradient(#c7e2ef 1px,transparent 1.5px) 0 0/18px 18px,#edf9ff":"";tabs.forEach((b,i)=>b.classList.toggle('active',i===view));$('#tag').textContent=view<0?'左右绕行 · 上下看':dirs[view]+'看 · 对齐啦'}
 function go(i){
- let id=++anim,A=a,E=e,R=r,T=[0,-PI/2,0,.55][i],delta=Math.atan2(sin(T-A),cos(T-A)),start=performance.now();view=-1;
- function step(now){if(id!==anim)return;let h=.5-.5*cos(PI*Math.min(1,(now-start)/550));a=A+delta*h;e=E+([0,0,PI/2,.32][i]-E)*h;r=R+(5-R)*h;if(h===1){view=i===3?-1:i;label()}else requestAnimationFrame(step);draw()}requestAnimationFrame(step)
+ let id=++anim,A=a,E=e,P=pitch,R=r,T=[0,-PI/2,0,.55][i],delta=Math.atan2(sin(T-A),cos(T-A)),start=performance.now();view=-1;
+ function step(now){if(id!==anim)return;let h=.5-.5*cos(PI*Math.min(1,(now-start)/550));a=A+delta*h;pitch=P*(1-h);e=E+([0,0,PI/2,0][i]-E)*h;r=R+(5-R)*h;if(h===1){view=i===3?-1:i;label()}else requestAnimationFrame(step);draw()}requestAnimationFrame(step)
 }
 tabs.forEach((b,i)=>b.onclick=()=>go(i));$('#reset').onclick=()=>go(3);
-function move(x,y,z){anim++;view=-1;a+=x;e=Math.max(0,Math.min(PI/2,e+y));r=Math.max(4,Math.min(8,r+z));label();draw()}
+function move(x,y,z){anim++;view=-1;a+=x;e=0;r=Math.max(4.65,Math.min(8,r+z));
+ const limit=.029+(r-4.65)*.013;
+ pitch=Math.max(-limit,Math.min(limit,pitch+y));label();draw()}
 let drag;
-c.onpointerdown=p=>{c.setPointerCapture(p.pointerId);drag=p};c.onpointermove=p=>{if(drag){move((drag.clientX-p.clientX)*.011,(p.clientY-drag.clientY)*.009,0);drag=p}};c.onlostpointercapture=()=>drag=null;
+c.onpointerdown=p=>{c.setPointerCapture(p.pointerId);drag=p};c.onpointermove=p=>{if(drag&&p.pointerId===drag.pointerId&&(p.clientX!==drag.clientX||p.clientY!==drag.clientY)){move((drag.clientX-p.clientX)*.011,(p.clientY-drag.clientY)*.00085,0);drag=p}};c.onlostpointercapture=()=>drag=null;
 let stick=$('#stick'),timer;
 function steer(p){let b=stick.getBoundingClientRect(),x=p.clientX-b.left-40,y=p.clientY-b.top-40,d=Math.max(25,hypot(x,y));$('i').style.transform='translate('+25*x/d+'px,'+25*y/d+'px)';clearInterval(timer);timer=setInterval(()=>move(.052*x/d,0,.06*y/d),30)}
 stick.onpointerdown=p=>{stick.setPointerCapture(p.pointerId);steer(p)};stick.onpointermove=p=>{if(timer)steer(p)};stick.onlostpointercapture=()=>{clearInterval(timer);timer=null;$('i').style.transform=''}
 function play(n){
- anim++;q=n;L=Math.floor(q/3);a=.55;e=.32;r=5;view=-1;label();build();resize();
+ anim++;q=n;L=Math.floor(q/3);a=.55;e=0;pitch=0;r=5;view=-1;label();build();resize();
  $('#level').textContent=(L+1)+'/4 '+names[L]+' ▾';$('#score').textContent='★ '+stars.size+'/12';
  $('#prompt').textContent='从'+dirs[q%3]+'看，像哪张图？';$('#note').textContent='点方向看一看，再选下面的图。';$('#next').hidden=true;
  let ans=key[q],opts=[[2,4],[3,8],[0,4],[8,1],[0,1],[6,9],[5,9],[3,9]][ans].slice();opts.splice(Math.floor(Math.random()*3),0,ans);
@@ -91,6 +98,6 @@ function play(n){
  if(ok){stars.add(q);$('#score').textContent='★ '+stars.size+'/12';for(let el of f.children)el.disabled=true;$('#next').hidden=false;$('#next').textContent=stars.size===12?'领取奖章 🏅':'下一题 ➜'}
  }})
 }
-function menu(win){D.innerHTML=win?'<h2>🏅 小小观察家</h2>12 颗星星集齐啦！<p><button onclick="stars.clear();D.close();play(0)">再玩一次</button></p>':'<h3>选一组积木</h3>'+names.map((n,i)=>'<button onclick="D.close();play('+3*i+')">'+n+'</button>').join('')+'<p>推摇杆靠近或绕行，滑动画面飞高。点方向键看平面图。</p><button onclick="D.close()">继续玩</button>';D.showModal()}
+function menu(win){D.innerHTML=win?'<h2>🏅 小小观察家</h2>12 颗星星集齐啦！<p><button onclick="stars.clear();D.close();play(0)">再玩一次</button></p>':'<h3>选一组积木</h3>'+names.map((n,i)=>'<button onclick="D.close();play('+3*i+')">'+n+'</button>').join('')+'<p>推摇杆靠近或绕行，上下滑动抬头或低头。点「上面」飞到头顶，拖动就能回到地面。</p><button onclick="D.close()">继续玩</button>';D.showModal()}
 $('#level').onclick=()=>menu(false);$('#next').onclick=()=>stars.size===12?menu(true):play(q===11?key.findIndex((_,i)=>!stars.has(i)):q+1);onresize=resize;play(0)
 </script></html>
