@@ -1,9 +1,39 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>积木岛 · 小小观察家</title>
 <style>
 *{box-sizing:border-box;touch-action:manipulation}body{margin:0;color:#183d52;background:#fff6dc;text-align:center;font:bold 17px system-ui,sans-serif;user-select:none}main{max-width:640px;margin:auto}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}header{background:#173c51;color:white}b{color:#ffda5b}button{font:inherit;color:inherit;background:white;border:2px solid #234960;box-shadow:0 3px #234960;border-radius:14px;min-height:44px;cursor:pointer}button:active{transform:translateY(3px);box-shadow:none}header button{background:#305870;min-height:36px;border:1px solid #82adbd;box-shadow:none;font-size:15px}section{position:relative;background:linear-gradient(#68c3ff,#e6faff 60%,#93ce68 60%);overflow:hidden}canvas{display:block;width:100%;height:46vh;height:46svh;min-height:235px;max-height:470px;touch-action:none}#stick{position:absolute;bottom:11px;left:12px;width:80px;height:80px;border-radius:50%;background:#16395660;border:2px solid white;color:white;font-size:14px;line-height:24px;touch-action:none}i{position:absolute;left:21px;top:21px;width:34px;height:34px;border-radius:50%;background:#fff8d4;box-shadow:0 3px #15365255;pointer-events:none}#tag,#reset{position:absolute;top:10px;border-radius:12px;font-size:15px;padding:6px 12px}#tag{left:12px;background:#183e55dc;color:white}#reset{right:12px;min-height:34px}nav button,footer button{flex:1}nav button.active,#next{background:#ffcf57}#prompt{margin:5px 0 0;font-size:19px}svg{width:100%;height:clamp(72px,13vh,125px);display:block}#note{font-size:16px;padding:0 10px 12px}#next{padding:7px 26px;margin-bottom:18px}.yes{background:#a9edc7}.no{background:#ffdacc}dialog{border:3px solid #244860;border-radius:24px;background:#fff7de;color:inherit;width:min(90%,365px)}dialog::backdrop{background:#123a5277}dialog button{margin:6px;padding:8px 16px}small{display:block;font-size:12px}
-</style><main><header>积木岛 <button id=level></button><b id=score></b></header>
+
+body{background:radial-gradient(#bddfdc 1px,transparent 1.6px) 0 0/21px 21px,#ddf3ef;color:#203957;font-family:"PingFang SC","Microsoft Yahei",system-ui,sans-serif}
+main{background:#fffbef;overflow:hidden;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 15px 60px #19445b27}
+@media(min-width:660px){main{border-radius:26px;margin:2vh auto;max-width:560px}}
+header{background:#203957;padding:11px 16px;border-bottom:4px solid #132d49}
+header strong{display:flex;align-items:center;gap:7px;letter-spacing:1px;font-size:18px}
+header button,b{border-radius:20px;padding:5px 11px;font-size:14px;white-space:nowrap}
+b{background:#132c47;color:#ffd358;font-variant-numeric:tabular-nums}
+section{background:linear-gradient(#73cdfc,#d5f5ff 57%,#a3da83 57%);border-bottom:3px solid #5fa678}
+#reset,#tag{background:#ffffffed;box-shadow:0 3px 0 #30668a30;color:#244466;border:none;font-size:14px;line-height:22px}
+#stick{background:#214b6459;box-shadow:inset 0 0 0 4px #ffffff44,0 3px 6px #25453526}
+nav{gap:10px;padding:14px 16px 12px}
+nav button,footer button{min-width:0;border:2px solid #d4e1e7;box-shadow:0 4px #c7d7df;border-radius:16px;transition:background .15s,transform .15s}
+nav button{display:flex;justify-content:center;align-items:center;gap:6px;padding:6px 2px;line-height:1.3}
+small{font-weight:500;opacity:.78}
+nav button.active,#next{background:#ffda69;box-shadow:0 4px #e19930;border-color:#edac31}
+nav svg,header svg{width:30px;height:32px}
+#prompt{margin-top:10px;letter-spacing:.5px}
+footer{gap:12px;padding:12px 16px 16px}
+footer button{position:relative;padding:6px 0}
+footer button:before{content:attr(data-n);position:absolute;top:5px;left:5px;border-radius:50%;width:19px;line-height:19px;font-size:12px;background:#eaf1f7;color:#526986}
+footer svg{height:clamp(76px,12svh,118px)}
+footer .yes{border-color:#26aa80;background:#dbffeb;box-shadow:0 4px #269273}
+footer .no{border-color:#ed9174;background:#fff0e9;box-shadow:0 4px #dd8465}
+footer .yes:before{content:'✓';background:#137e60;color:white}
+footer .no:before{content:'×';background:#ca5738;color:white}
+#note{font-size:15px;color:#426078}
+#next{border-radius:24px}
+@media(max-height:760px){canvas{height:39svh}nav{padding-top:9px;padding-bottom:7px}footer{padding-block:9px 12px}}
+@media(max-width:365px){header,nav,footer{gap:5px;padding-inline:8px}nav svg,header svg{width:22px}header button,b{padding-inline:6px;font-size:13px}}
+</style><main><header><strong><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path fill="#42b4fb" d="M16 17L30 10V25L16 32Z"/><path fill="#ff9357" d="M16 17L2 10V25L16 32Z"/><path fill="#ffdc62" d="M2 10L16 3L30 10L16 17Z"/></svg>积木岛</strong><button id=level></button><b id=score></b></header>
 <section><canvas id=scene></canvas><span id=tag></span><button id=reset>↻ 回到起点</button><div id=stick>▲<br>◀　　 ▶<br>▼<i></i></div></section>
-<nav><button>↑ 正面<small>主视图</small></button><button>→ 左边<small>左视图</small></button><button>↓ 上面<small>俯视图</small></button></nav>
+<nav><button><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#315377" stroke-width="1.6" stroke-linejoin="round"><path fill="#ff8245" d="M16 17L30 10V25L16 32Z"/><path fill="#85bdea" d="M16 17L2 10V25L16 32Z"/><path fill="#e6f6ff" d="M2 10L16 3L30 10L16 17Z"/></svg><span>正面<small>主视图</small></span></button><button><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#315377" stroke-width="1.6" stroke-linejoin="round"><path fill="#c2e3fa" d="M16 17L30 10V25L16 32Z"/><path fill="#ff8245" d="M16 17L2 10V25L16 32Z"/><path fill="#e6f6ff" d="M2 10L16 3L30 10L16 17Z"/></svg><span>左边<small>左视图</small></span></button><button><svg aria-hidden="true" viewBox="0 0 32 34" stroke="#315377" stroke-width="1.6" stroke-linejoin="round"><path fill="#c2e3fa" d="M16 17L30 10V25L16 32Z"/><path fill="#85bdea" d="M16 17L2 10V25L16 32Z"/><path fill="#ff8245" d="M2 10L16 3L30 10L16 17Z"/></svg><span>上面<small>俯视图</small></span></button></nav>
 <div id=prompt>请在浏览器中打开游戏</div><footer></footer><div id=note></div><button id=next hidden>下一题 ➜</button><dialog></dialog></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),tabs=[...document.querySelectorAll('nav button')],D=$('dialog'),names=['小火箭','小房子','小雪人','小鼓和长积木'],dirs=['正面','左边','上面'],key=[0,0,1,2,2,3,4,4,1,5,6,7],stars=new Set(),{sin,cos,PI,hypot}=Math;
@@ -14,8 +44,8 @@ function face(p,color){faces.push([p,color])}
 function box(x,y,z,w,h,d,hue){let P=[0,1,2,3,4,5,6,7].map(i=>[x+(i&1?w:-w)/2,y+(i&2?h:0),z+(i&4?d:-d)/2]);[[0,1,3,2],[4,5,7,6],[0,2,6,4],[1,3,7,5],[2,3,7,6]].forEach((f,i)=>face(f.map(j=>P[j]),'hsl('+hue+',62%,'+[42,53,45,38,68][i]+'%)'))}
 function build(){
  faces=[];
- for(let x=-10;x<10;x++)for(let z=-10;z<10;z++)face([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],(x+z)%2?'#93cf65':'#89c65f');
- for(let j=0;j<17;j++){let t=j*2*PI/17,x=8*sin(t),z=8*cos(t),h=1+j%3*.4;box(x,0,z,.42,h,.42,28);box(x,h,z,1.6,1.3,1.6,145-j%3*16);box(x,h+1.3,z,1,.65,1,105)}
+ for(let x=-10;x<10;x++)for(let z=-10;z<10;z++)face([[x,0,z],[x+1,0,z],[x+1,0,z+1],[x,0,z+1]],(x+z)%2?'#a4db84':'#99d47d');
+ for(let j=0;j<17;j++){let t=j*2*PI/17,x=8*sin(t),z=8*cos(t),h=1+j%3*.4;box(x,0,z,.42,h,.42,28);box(x,h,z,1.6,1.3,1.6,160-j%3*12);box(x,h+1.3,z,1,.65,1,131)}
  face([[-.45,.01,2],[0,.01,1.5],[.45,.01,2]],'#fff6bb')
  function spin(y,z,R,h,type){
  let n=type===2?16:1,top=[];
@@ -28,14 +58,18 @@ function build(){
 }
 function draw(){
  let s=sin(a),t=cos(a),u=sin(e),v=cos(e),k=Math.min(W,H)*.195*5/r,m=L===3?.6:1.6;
- g.clearRect(0,0,W,H);g.fillStyle='#ffffffce';for(let j=0;j<6;j++){let x=((j*180+a*130)%1080+1080)%1080-60,y=H*(.14+.08*(j%2)-u);g.fillRect(x,y,85,13);g.fillRect(x+22,y-12,35,13)}
- let groups=[[],[],[]];
+ g.clearRect(0,0,W,H);if(view<0){g.fillStyle='#fff4ad';g.fillRect(W*.82,H*(.19-u),32,32);g.fillStyle='#ffffffce';for(let j=0;j<6;j++){let x=((j*180+a*130)%1080+1080)%1080-60,y=H*(.14+.08*(j%2)-u);g.fillRect(x,y,85,13);g.fillRect(x+22,y-12,35,13)}
+ }let groups=[[],[],[]];
  faces.forEach(([p,color],i)=>{let depth=0,pts=[];for(let [x,y,z] of p){y-=m;let Z=x*s+z*t,d=Z*v+y*u,f=1-(view<0?.105:0)*d*5/r;if(f<.12)return;depth+=d;pts.push([W/2+(x*t-z*s)*k/f,H/2-(y*v-Z*u)*k/f])}
+ if(view>=0&&i<=655)return; if(i>=400&&i<655&&depth/p.length>0)return;
  groups[i<400||i===655?0:i<655?1:2].push([depth/p.length,pts,color])});
- groups.forEach((list,i)=>{if(i===1&&view>=0)return;if(i)list.sort((a,b)=>a[0]-b[0]);for(let [,p,col] of list){g.beginPath();for(let [x,y] of p)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=col;g.fill();g.lineWidth=.8;g.stroke()}})
+ groups.forEach((list,i)=>{if(i===1){
+ if(view>=0)return;
+ g.fillStyle='#245c6938';g.beginPath();g.ellipse(W/2,H/2+m*v*k/(1+.105*m*u*5/r),k*(L===3?1.76:1.16),k*(.09+u*.89),0,0,PI*2);g.fill()
+ }if(i)list.sort((a,b)=>a[0]-b[0]);for(let [,p,col] of list){g.beginPath();for(let [x,y] of p)g.lineTo(x,y);g.closePath();g.fillStyle=g.strokeStyle=col;g.fill();g.lineWidth=.85;g.stroke()}})
 }
 function resize(){W=c.clientWidth;H=c.clientHeight;c.width=W*2;c.height=H*2;g.scale(2,2);draw()}
-function label(){tabs.forEach((b,i)=>b.classList.toggle('active',i===view));$('#tag').textContent=view<0?'拖动画面，转一转':dirs[view]+'看 · 对齐啦'}
+function label(){c.style.background=view>=0?"radial-gradient(#c7e2ef 1px,transparent 1.5px) 0 0/18px 18px,#edf9ff":"";tabs.forEach((b,i)=>b.classList.toggle('active',i===view));$('#tag').textContent=view<0?'拖动画面，转一转':dirs[view]+'看 · 对齐啦'}
 function go(i){
  let id=++anim,A=a,E=e,R=r,T=[0,-PI/2,0,.55][i],delta=Math.atan2(sin(T-A),cos(T-A)),start=performance.now();view=-1;
  function step(now){if(id!==anim)return;let h=.5-.5*cos(PI*Math.min(1,(now-start)/550));a=A+delta*h;e=E+([0,0,PI/2,.32][i]-E)*h;r=R+(5-R)*h;if(h===1){view=i===3?-1:i;label()}else requestAnimationFrame(step);draw()}requestAnimationFrame(step)
@@ -52,7 +86,7 @@ function play(n){
  $('#level').textContent=(L+1)+'/4 '+names[L]+' ▾';$('#score').textContent='★ '+stars.size+'/12';
  $('#prompt').textContent='从'+dirs[q%3]+'看，像哪张图？';$('#note').textContent='点方向看一看，再选下面的图。';$('#next').hidden=true;
  let ans=key[q],opts=[[2,4],[3,8],[0,4],[8,1],[0,1],[6,9],[5,9],[3,9]][ans].slice();opts.splice(Math.floor(Math.random()*3),0,ans);
- let f=$('footer');f.innerHTML='';opts.forEach((v,j)=>{let b=document.createElement('button');b.setAttribute('aria-label','图'+(j+1));b.innerHTML='<svg viewBox="0 0 108 120" fill="none" stroke="#204660" stroke-width="3" stroke-linejoin="round">'+pics[v]+'</svg>';f.appendChild(b);b.onclick=()=>{
+ let f=$('footer');f.innerHTML='';opts.forEach((v,j)=>{let b=document.createElement('button');b.setAttribute('data-n',j+1);b.setAttribute('aria-label','图'+(j+1));b.innerHTML='<svg viewBox="0 0 108 120" fill="none" stroke="#204660" stroke-width="3" stroke-linejoin="round">'+pics[v]+'</svg>';f.appendChild(b);b.onclick=()=>{
  go(q%3);let ok=v===ans;b.className=ok?'yes':'no';$('#note').textContent=(ok?'★ 答对啦！':'再看看！')+hints[ans];
  if(ok){stars.add(q);$('#score').textContent='★ '+stars.size+'/12';for(let el of f.children)el.disabled=true;$('#next').hidden=false;$('#next').textContent=stars.size===12?'领取奖章 🏅':'下一题 ➜'}
  }})
